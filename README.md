@@ -1,15 +1,16 @@
 # ai-workspace-bootstrap
 
 A folder holding several git repos, with the shared index, docs, skills and memory that
-let an agent work across all of them. One command to build it:
+let an agent work across all of them. Two commands to build it:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/luispmenezes/ai-workspace-bootstrap/main/bootstrap.sh | sh
 ```
 
-The script does almost nothing: asks where, makes the folder, installs `SKILL.md` as
-the `ai-workspace` skill, launches Claude. Claude does the rest — asks for your repos,
-clones them in parallel, writes the scaffold, then reads every repo to write the index.
+The script does almost nothing: asks where, makes the folder, installs `SKILL.md` as the
+`ai-workspace` skill, and prints the `claude` command to paste. Claude does the rest — asks
+for your repos, clones them in parallel, writes the scaffold, then reads every repo to
+write the index.
 
 ## What you get
 
@@ -51,16 +52,13 @@ It never pulls, checks out, stashes or resets. Your working trees are yours.
 the script entirely — paste `SKILL.md` into any agent sitting in an empty folder, or
 copy it to `.claude/skills/ai-workspace/SKILL.md` yourself.
 
-If a session ever leaves your terminal unable to type — no echo, Ctrl-C ignored — it is
-stuck in raw mode: run `stty sane` (press Ctrl-J if Enter does nothing) or open a new tab.
-`bootstrap.sh` restores it on exit, but a `kill -9` can still get past that.
+The script prints the `claude` command rather than running it. Handing a TUI the terminal
+from inside a `curl | sh` pipeline is unreliable, and when it fails it does so by taking
+the keyboard with it — one extra paste is a good trade. If a session ever does leave your
+terminal unable to type, `stty sane` fixes it (press Ctrl-J if Enter does nothing).
 
-Run it from a real terminal. Inside an existing Claude Code session it refuses to launch a
-nested one — a nested TUI takes the terminal into raw mode, which disables Ctrl-C, so it
-captures the keyboard with no way to give it back. It prints the command to run instead.
-
-`WS_DIR=~/work/acme sh bootstrap.sh` skips the prompt and prints the next command instead
-of launching Claude. `WS_MD=<url>` points at your own fork of the instructions.
+`WS_DIR=~/work/acme sh bootstrap.sh` skips the directory prompt.
+`WS_MD=<url>` points at your own fork of the instructions.
 
 Self-check: `sh test.sh`.
 

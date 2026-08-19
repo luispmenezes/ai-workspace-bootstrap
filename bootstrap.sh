@@ -1,10 +1,13 @@
 #!/bin/sh
-# ai-workspace-bootstrap — make the folder, hand the rest to Claude.
+# ai-workspace-bootstrap — make the folder, install the skill, print the command.
 #
 #   curl -fsSL https://raw.githubusercontent.com/luispmenezes/ai-workspace-bootstrap/main/bootstrap.sh | sh
 #
-# WS_DIR=<path> skips the prompt and does not launch Claude (for scripts/tests).
-# WS_MD=<url|file://path> overrides where SKILL.md comes from.
+# It deliberately does not launch Claude for you. Handing a TUI the terminal from
+# inside a `curl | sh` pipeline is unreliable, and when it fails it takes the
+# keyboard with it. One extra paste is worth not having to kill a session.
+#
+# WS_DIR=<path> skips the prompt. WS_MD=<url|file://path> overrides the skill source.
 set -eu
 
 MD=${WS_MD:-https://raw.githubusercontent.com/luispmenezes/ai-workspace-bootstrap/main/SKILL.md}
@@ -21,23 +24,11 @@ mkdir -p "$dir/.claude/skills/ai-workspace"
 cd "$dir"
 curl -fsSL "$MD" -o .claude/skills/ai-workspace/SKILL.md
 
+echo >&2
 echo "Workspace root: $(pwd)" >&2
-next="cd $(pwd) && claude \"/ai-workspace\""
-
-if [ -n "${WS_DIR:-}" ]; then
-	echo "Next: $next" >&2
-elif ! command -v claude >/dev/null; then
-	echo "claude not on PATH. Install it, then: $next" >&2
-elif [ -n "${CLAUDECODE:-}" ]; then
-	# Nesting a TUI inside a Claude Code shell renders but never gets the keyboard.
-	echo "Already inside Claude Code — open a terminal in the new folder and run:" >&2
-	echo "  $next" >&2
-elif [ -t 1 ] && { : </dev/tty; } 2>/dev/null; then
-	# Deliberately not exec. A session that dies without restoring the terminal leaves
-	# it in raw mode — no echo, and -isig means Ctrl-C is dead too. Staying alive as
-	# the parent means there is always something left to put it back.
-	trap 'stty sane </dev/tty 2>/dev/null || true' EXIT HUP INT TERM
-	claude "/ai-workspace" </dev/tty >/dev/tty 2>/dev/tty || true
-else
-	echo "No interactive terminal here — run: $next" >&2
-fi
+echo "Skill installed: .claude/skills/ai-workspace/SKILL.md" >&2
+echo >&2
+echo "Now run:" >&2
+echo "  cd $(pwd) && claude \"/ai-workspace\"" >&2
+command -v claude >/dev/null || echo >&2 "  (claude is not on PATH — install it first)"
+echo >&2
