@@ -51,6 +51,10 @@ It never pulls, checks out, stashes or resets. Your working trees are yours.
 the script entirely — paste `SKILL.md` into any agent sitting in an empty folder, or
 copy it to `.claude/skills/ai-workspace/SKILL.md` yourself.
 
+If a session ever leaves your terminal unable to type — no echo, Ctrl-C ignored — it is
+stuck in raw mode: run `stty sane` (press Ctrl-J if Enter does nothing) or open a new tab.
+`bootstrap.sh` restores it on exit, but a `kill -9` can still get past that.
+
 Run it from a real terminal. Inside an existing Claude Code session it refuses to launch a
 nested one — a nested TUI takes the terminal into raw mode, which disables Ctrl-C, so it
 captures the keyboard with no way to give it back. It prints the command to run instead.

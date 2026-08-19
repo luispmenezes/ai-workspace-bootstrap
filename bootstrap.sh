@@ -33,7 +33,11 @@ elif [ -n "${CLAUDECODE:-}" ]; then
 	echo "Already inside Claude Code — open a terminal in the new folder and run:" >&2
 	echo "  $next" >&2
 elif [ -t 1 ] && { : </dev/tty; } 2>/dev/null; then
-	exec claude "/ai-workspace" </dev/tty >/dev/tty 2>/dev/tty
+	# Deliberately not exec. A session that dies without restoring the terminal leaves
+	# it in raw mode — no echo, and -isig means Ctrl-C is dead too. Staying alive as
+	# the parent means there is always something left to put it back.
+	trap 'stty sane </dev/tty 2>/dev/null || true' EXIT HUP INT TERM
+	claude "/ai-workspace" </dev/tty >/dev/tty 2>/dev/tty || true
 else
 	echo "No interactive terminal here — run: $next" >&2
 fi
